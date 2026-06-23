@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notepad — 스마트 메모장</title>
+  <meta name="description" content="세련된 디자인의 스마트 메모장. 메모를 빠르게 작성하고, 저장하고, 관리하세요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-dark: #0d0d14;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.08);
+      --bg-glass: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.1);
+      --border-focus: rgba(139,92,246,0.6);
+      --accent: #8b5cf6;
+      --accent-2: #06b6d4;
+      --accent-glow: rgba(139,92,246,0.3);
+      --text-primary: #f0f0f8;
+      --text-secondary: rgba(240,240,248,0.55);
+      --text-muted: rgba(240,240,248,0.3);
+      --success: #34d399;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+      --radius: 16px;
+    }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(139,92,246,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 60% 10%, rgba(236,72,153,0.06) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+      animation: bgShift 12s ease-in-out infinite alternate;
+    }
+    @keyframes bgShift {
+      0% { transform: translate(0,0) rotate(0deg); }
+      100% { transform: translate(2%,2%) rotate(1deg); }
+    }
+    .app { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; flex-wrap: wrap; gap: 16px; }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 20px var(--accent-glow); }
+    .logo h1 { font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, #f0f0f8, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stats-bar { display: flex; align-items: center; gap: 8px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 50px; padding: 8px 16px; font-size: 0.85rem; color: var(--text-secondary); backdrop-filter: blur(10px); }
+    .stats-bar .dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.8); } }
+    .input-section { background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 32px; backdrop-filter: blur(20px); box-shadow: var(--shadow); transition: border-color 0.3s; }
+    .input-section:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 1px var(--accent-glow), var(--shadow); }
+    .input-title { width: 100%; background: transparent; border: none; outline: none; font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
+    .input-title::placeholder { color: var(--text-muted); }
+    .divider { height: 1px; background: var(--border); margin-bottom: 14px; }
+    .input-body { width: 100%; min-height: 100px; background: transparent; border: none; outline: none; font-family: 'Outfit', sans-serif; font-size: 0.95rem; color: var(--text-secondary); resize: none; line-height: 1.7; }
+    .input-body::placeholder { color: var(--text-muted); }
+    .input-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; flex-wrap: wrap; gap: 12px; }
+    .char-count { font-size: 0.8rem; color: var(--text-muted); }
+    .action-row { display: flex; gap: 10px; align-items: center; }
+    .tag-select { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-secondary); font-family: 'Outfit', sans-serif; font-size: 0.82rem; padding: 6px 10px; outline: none; cursor: pointer; }
+    .tag-select option { background: #1a1a2e; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border: none; border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #7c3aed); color: white; box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-glow); }
+    .btn-primary:active { transform: translateY(0); }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+    .filter-label { font-size: 0.82rem; color: var(--text-muted); margin-right: 4px; }
+    .filter-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 50px; color: var(--text-secondary); font-family: 'Outfit', sans-serif; font-size: 0.82rem; padding: 6px 14px; cursor: pointer; transition: all 0.2s; }
+    .filter-btn:hover, .filter-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+    .search-wrap { margin-left: auto; position: relative; }
+    .search-input { background: var(--bg-card); border: 1px solid var(--border); border-radius: 50px; color: var(--text-primary); font-family: 'Outfit', sans-serif; font-size: 0.85rem; padding: 7px 14px 7px 34px; outline: none; width: 200px; transition: all 0.3s; }
+    .search-input:focus { border-color: var(--border-focus); width: 240px; }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; color: var(--text-muted); pointer-events: none; }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .note-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: all 0.25s ease; position: relative; overflow: hidden; animation: cardIn 0.35s ease both; }
+    @keyframes cardIn { from { opacity:0; transform:translateY(16px) scale(0.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .note-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0; transition: opacity 0.25s; }
+    .note-card:hover { background: var(--bg-card-hover); border-color: rgba(139,92,246,0.3); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+    .note-card:hover::before { opacity: 1; }
+    .note-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .note-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); line-height: 1.4; flex: 1; }
+    .note-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.2s; }
+    .note-card:hover .note-actions { opacity: 1; }
+    .icon-btn { background: none; border: none; cursor: pointer; padding: 5px; border-radius: 6px; font-size: 0.9rem; transition: all 0.2s; }
+    .icon-btn:hover { background: var(--bg-glass); }
+    .note-body { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; flex: 1; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .note-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .note-date { font-size: 0.75rem; color: var(--text-muted); }
+    .note-tag { font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tag-general { background: rgba(139,92,246,0.15); color: #a78bfa; }
+    .tag-work { background: rgba(6,182,212,0.15); color: #67e8f9; }
+    .tag-personal { background: rgba(236,72,153,0.15); color: #f9a8d4; }
+    .tag-idea { background: rgba(251,191,36,0.15); color: #fcd34d; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 80px 20px; color: var(--text-muted); animation: cardIn 0.4s ease; }
+    .empty-state .emoji { font-size: 3rem; margin-bottom: 16px; }
+    .empty-state p { font-size: 1rem; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: #13131f; border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 100%; max-width: 560px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); transform: scale(0.95) translateY(10px); transition: transform 0.25s ease; }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: var(--text-primary); }
+    .modal-input, .modal-textarea { width: 100%; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-family: 'Outfit', sans-serif; padding: 12px 14px; outline: none; margin-bottom: 12px; transition: border-color 0.2s; }
+    .modal-input { font-size: 1rem; font-weight: 600; }
+    .modal-textarea { min-height: 160px; font-size: 0.92rem; resize: none; line-height: 1.7; color: var(--text-secondary); }
+    .modal-input:focus, .modal-textarea:focus { border-color: var(--border-focus); }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+    .btn-ghost { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+    .toast { position: fixed; bottom: 28px; right: 28px; background: linear-gradient(135deg, var(--accent), #7c3aed); color: white; padding: 12px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; box-shadow: 0 8px 24px var(--accent-glow); z-index: 200; transform: translateY(20px); opacity: 0; transition: all 0.3s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 3px; }
+    @media (max-width: 600px) {
+      .app { padding: 24px 16px; }
+      .logo h1 { font-size: 1.3rem; }
+      .search-input, .search-input:focus { width: 150px; }
+      .notes-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">📝</div>
+        <h1>Notepad</h1>
+      </div>
+      <div class="stats-bar">
+        <span class="dot"></span>
+        <span id="noteCount">0개</span>의 메모
+      </div>
+    </header>
+    <div class="input-section">
+      <input class="input-title" id="noteTitle" type="text" placeholder="메모 제목을 입력하세요..." maxlength="80" autocomplete="off" />
+      <div class="divider"></div>
+      <textarea class="input-body" id="noteBody" placeholder="내용을 자유롭게 작성하세요... (Ctrl+Enter로 저장)" maxlength="2000"></textarea>
+      <div class="input-footer">
+        <span class="char-count" id="charCount">0 / 2000</span>
+        <div class="action-row">
+          <select class="tag-select" id="noteTag">
+            <option value="general">📌 일반</option>
+            <option value="work">💼 업무</option>
+            <option value="personal">🧡 개인</option>
+            <option value="idea">💡 아이디어</option>
+          </select>
+          <button class="btn btn-primary" id="saveBtn" onclick="saveNote()">✦ 저장</button>
+        </div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-label">필터:</span>
+      <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">전체</button>
+      <button class="filter-btn" id="filter-general" onclick="setFilter('general')">📌 일반</button>
+      <button class="filter-btn" id="filter-work" onclick="setFilter('work')">💼 업무</button>
+      <button class="filter-btn" id="filter-personal" onclick="setFilter('personal')">🧡 개인</button>
+      <button class="filter-btn" id="filter-idea" onclick="setFilter('idea')">💡 아이디어</button>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="searchInput" type="text" placeholder="검색..." oninput="renderNotes()" />
+      </div>
+    </div>
+    <div class="notes-grid" id="notesGrid"></div>
+  </div>
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-title">✏️ 메모 수정</div>
+      <input class="modal-input" id="modalTitle" type="text" placeholder="제목" maxlength="80" />
+      <textarea class="modal-textarea" id="modalBody" placeholder="내용" maxlength="2000"></textarea>
+      <select class="tag-select" id="modalTag" style="margin-bottom:16px;">
+        <option value="general">📌 일반</option>
+        <option value="work">💼 업무</option>
+        <option value="personal">🧡 개인</option>
+        <option value="idea">💡 아이디어</option>
+      </select>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+        <button class="btn btn-primary" onclick="updateNote()">저장하기</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    var notes = JSON.parse(localStorage.getItem('ag_notes') || '[]');
+    var currentFilter = 'all';
+    var editingId = null;
+    var tagLabels = { general: '📌 일반', work: '💼 업무', personal: '🧡 개인', idea: '💡 아이디어' };
+    function persist() { localStorage.setItem('ag_notes', JSON.stringify(notes)); }
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 2400);
+    }
+    function formatDate(ts) {
+      var d = new Date(ts), now = new Date(), diffMs = now - d;
+      var diffMin = Math.floor(diffMs/60000), diffH = Math.floor(diffMs/3600000), diffD = Math.floor(diffMs/86400000);
+      if (diffMin < 1) return '방금 전';
+      if (diffMin < 60) return diffMin + '분 전';
+      if (diffH < 24) return diffH + '시간 전';
+      if (diffD < 7) return diffD + '일 전';
+      return d.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+    }
+    function saveNote() {
+      var title = document.getElementById('noteTitle').value.trim();
+      var body = document.getElementById('noteBody').value.trim();
+      var tag = document.getElementById('noteTag').value;
+      if (!title && !body) { showToast('내용을 입력해주세요 ✦'); return; }
+      var note = { id: Date.now(), title: title || '(제목 없음)', body: body, tag: tag, createdAt: Date.now(), updatedAt: Date.now() };
+      notes.unshift(note); persist();
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteBody').value = '';
+      document.getElementById('charCount').textContent = '0 / 2000';
+      renderNotes(); showToast('메모가 저장되었습니다 ✓');
+    }
+    function deleteNote(id, e) {
+      e.stopPropagation();
+      notes = notes.filter(function(n) { return n.id !== id; });
+      persist(); renderNotes(); showToast('메모가 삭제되었습니다');
+    }
+    function openEdit(id, e) {
+      e.stopPropagation();
+      var note = notes.find(function(n) { return n.id === id; });
+      if (!note) return;
+      editingId = id;
+      document.getElementById('modalTitle').value = note.title === '(제목 없음)' ? '' : note.title;
+      document.getElementById('modalBody').value = note.body;
+      document.getElementById('modalTag').value = note.tag;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+    function closeModal(e) {
+      if (e && e.target !== document.getElementById('modalOverlay')) return;
+      document.getElementById('modalOverlay').classList.remove('open'); editingId = null;
+    }
+    function updateNote() {
+      var note = notes.find(function(n) { return n.id === editingId; });
+      if (!note) return;
+      note.title = document.getElementById('modalTitle').value.trim() || '(제목 없음)';
+      note.body = document.getElementById('modalBody').value.trim();
+      note.tag = document.getElementById('modalTag').value;
+      note.updatedAt = Date.now();
+      persist(); document.getElementById('modalOverlay').classList.remove('open'); editingId = null;
+      renderNotes(); showToast('메모가 수정되었습니다 ✓');
+    }
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.getElementById('filter-' + f).classList.add('active'); renderNotes();
+    }
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function renderNotes() {
+      var grid = document.getElementById('notesGrid');
+      var q = document.getElementById('searchInput').value.toLowerCase();
+      var filtered = notes.slice();
+      if (currentFilter !== 'all') filtered = filtered.filter(function(n) { return n.tag === currentFilter; });
+      if (q) filtered = filtered.filter(function(n) { return n.title.toLowerCase().indexOf(q) !== -1 || n.body.toLowerCase().indexOf(q) !== -1; });
+      document.getElementById('noteCount').textContent = notes.length + '개';
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><div class="emoji">' + (q || currentFilter !== 'all' ? '🔍' : '✦') + '</div><p>' + (q || currentFilter !== 'all' ? '검색 결과가 없습니다.' : '첫 번째 메모를 작성해보세요!') + '</p></div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(function(note) {
+        return '<div class="note-card" onclick="openEdit(' + note.id + ', event)">' +
+          '<div class="note-header"><div class="note-title">' + escHtml(note.title) + '</div>' +
+          '<div class="note-actions">' +
+          '<button class="icon-btn" title="수정" onclick="openEdit(' + note.id + ', event)">✏️</button>' +
+          '<button class="icon-btn" title="삭제" onclick="deleteNote(' + note.id + ', event)">🗑️</button>' +
+          '</div></div>' +
+          (note.body ? '<div class="note-body">' + escHtml(note.body) + '</div>' : '') +
+          '<div class="note-footer"><span class="note-date">' + formatDate(note.updatedAt) + '</span>' +
+          '<span class="note-tag tag-' + note.tag + '">' + tagLabels[note.tag] + '</span></div></div>';
+      }).join('');
+    }
+    document.getElementById('noteBody').addEventListener('input', function() {
+      document.getElementById('charCount').textContent = this.value.length + ' / 2000';
+    });
+    document.getElementById('noteBody').addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.key === 'Enter') saveNote();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { document.getElementById('modalOverlay').classList.remove('open'); editingId = null; }
+    });
+    renderNotes();
+  </script>
+</body>
+</html>
